@@ -1,0 +1,85 @@
+
+@page "/mais"
+
+@inject HttpClient Http
+
+@inject IJSRuntime JS
+
+
+
+<h3>Mais</h3>
+
+
+
+<div class="card p-3 mb-3">
+
+  <strong>Mensagem do Dia</strong>
+
+  <p class="mt-2">@mensagem?.Texto</p>
+
+  <button class="btn btn-primary" @onclick="Proxima">Nova mensagem</button>
+
+  <button class="btn btn-outline-primary mt-2" @onclick="AtivarPush">Ativar notificações</button>
+
+</div>
+
+
+
+<div class="card p-3 mb-3">
+
+  <strong>Desafios</strong>
+
+  <ul class="mt-2">@foreach(var d in desafios){ <li>@d</li> }</ul>
+
+</div>
+
+
+
+<div class="card p-3">
+
+  <strong>Sobre</strong>
+
+  <p>Nosso Farol é um app PWA de espiritualidade. As leituras completas são acessadas via links oficiais (ex.: CNBB). Anotações e intenções ficam no seu dispositivo.</p>
+
+  <strong>Privacidade (resumo LGPD)</strong>
+
+  <ul>
+
+    <li>Coleta local: notas, favoritos e intenções são gravados apenas no seu dispositivo (localStorage).</li>
+
+    <li>Sem cadastro e sem envio de dados a servidores nesta versão.</li>
+
+    <li>Direitos: você pode apagar seus dados locais limpando o armazenamento do navegador.</li>
+
+  </ul>
+
+</div>
+
+
+
+@code{
+
+  record Mensagem(string Texto);
+
+  Mensagem? mensagem;
+
+  string[] desafios = new []{ "7 dias de oração ao acordar","Ler o Evangelho do dia por 5 minutos","Agradecer por 3 coisas antes de dormir" };
+
+  List<Mensagem> mensagens = new();
+
+
+
+  protected override async Task OnInitializedAsync(){
+
+    mensagens = await Http.GetFromJsonAsync<List<Mensagem>>("data/mensagens.json") ?? new();
+
+    Proxima();
+
+  }
+
+  void Proxima(){ var r = new Random(); mensagem = mensagens.Count>0 ? mensagens[r.Next(mensagens.Count)] : new("Tenha um bom dia!"); }
+
+  private async Task AtivarPush(){ var ok = await JS.InvokeAsync<bool>("enablePush", "<VAPID_PUBLIC_KEY_AQUI>"); if(!ok) Console.WriteLine("Permissão negada ou falha ao assinar push."); }
+
+}
+

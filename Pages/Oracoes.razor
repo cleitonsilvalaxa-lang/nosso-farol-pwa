@@ -1,0 +1,59 @@
+
+@page "/oracoes"
+
+@inject HttpClient Http
+
+@inject ILocalStorage Store
+
+<h3>Orações</h3>
+
+<input class="form-control mb-2" placeholder="Buscar..." @bind="filtro"/>
+
+@foreach (var o in oracoes.Where(o => o.Titulo.Contains(filtro, StringComparison.OrdinalIgnoreCase))){
+
+  <div class="card p-3 mb-2">
+
+    <div class="d-flex justify-content-between">
+
+      <strong>@o.Titulo</strong>
+
+      <button class="btn btn-sm btn-link" @onclick="() => ToggleFav(o.Id)">
+
+        @(favoritos.Contains(o.Id) ? "★ Favorito" : "☆ Favoritar")
+
+      </button>
+
+    </div>
+
+    <div class="small text-muted">@o.Categoria</div>
+
+    <p class="mt-2">@o.Texto</p>
+
+  </div>
+
+}
+
+@code {
+
+  record Oracao(string Id, string Titulo, string Categoria, string Texto);
+
+  List<Oracao> oracoes = new(); HashSet<string> favoritos = []; string filtro = "";
+
+  protected override async Task OnInitializedAsync(){
+
+    oracoes = await Http.GetFromJsonAsync<List<Oracao>>("data/oracoes.json") ?? new();
+
+    favoritos = new HashSet<string>((await Store.GetAsync("fav-oracoes"))?.Split(',') ?? Array.Empty<string>());
+
+  }
+
+  async Task ToggleFav(string id){
+
+    if (!favoritos.Add(id)) favoritos.Remove(id);
+
+    await Store.SetAsync("fav-oracoes", string.Join(",", favoritos));
+
+  }
+
+}
+

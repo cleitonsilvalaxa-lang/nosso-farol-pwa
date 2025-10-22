@@ -1,0 +1,13 @@
+
+:root{ --azul:#0B1A3A; --dourado:#CFAE59; --branco:#ffffff; }
+
+body{ background:#f7f8fb; }
+
+.navbar, .top-row { background:var(--azul) !important; color:var(--branco) }
+
+a, .btn-link{ color:var(--dourado) }
+
+.btn-primary{ background:var(--dourado); border-color:var(--dourado); color:#0b0b0b }
+
+.card{ box-shadow:0 6px 16px rgba(11,26,58,.08); border:0; }
+

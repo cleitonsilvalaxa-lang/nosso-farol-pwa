@@ -1,0 +1,53 @@
+
+@page "/comunidade"
+
+@inject ILocalStorage Store
+
+<h3>Comunidade – Intenções</h3>
+
+<div class="card p-3 mb-3">
+
+  <input class="form-control mb-2" placeholder="Título" @bind="novoTitulo" />
+
+  <textarea class="form-control mb-2" rows="3" placeholder="Descreva sua intenção" @bind="novoTexto"></textarea>
+
+  <label class="form-check"><input type="checkbox" class="form-check-input" @bind="anonimo" /> <span class="form-check-label">Publicar como anônimo (local)</span></label>
+
+  <button class="btn btn-primary mt-2" @onclick="Postar">Postar</button>
+
+</div>
+
+@foreach (var i in intencoes.OrderByDescending(x=>x.CriadoEm)){
+
+  <div class="card p-3 mb-2">
+
+    <div class="small text-muted">@((i.Anonimo ? "Anônimo" : i.Autor)) • @i.CriadoEm.ToString("dd/MM HH:mm")</div>
+
+    <strong>@i.Titulo</strong><p>@i.Texto</p>
+
+    <button class="btn btn-sm btn-link" @onclick="()=>i.Rezaram++">🙏 Rezei (@i.Rezaram)</button>
+
+  </div>
+
+}
+
+@code{
+
+  record Intencao(string Id, string Titulo, string Texto, string Autor, bool Anonimo, DateTime CriadoEm, int Rezaram);
+
+  List<Intencao> intencoes = new(); string? novoTitulo, novoTexto; bool anonimo;
+
+  protected override async Task OnInitializedAsync(){ intencoes = await CarregarLista(); }
+
+  async Task<List<Intencao>> CarregarLista(){ var raw = await Store.GetAsync("intencoes"); if(string.IsNullOrWhiteSpace(raw)) return new(); return System.Text.Json.JsonSerializer.Deserialize<List<Intencao>>(raw) ?? new(); }
+
+  async Task SalvarLista(){ var raw = System.Text.Json.JsonSerializer.Serialize(intencoes); await Store.SetAsync("intencoes", raw); }
+
+  async Task Postar(){ if(string.IsNullOrWhiteSpace(novoTitulo) || string.IsNullOrWhiteSpace(novoTexto)) return;
+
+    intencoes.Add(new Intencao(Guid.NewGuid().ToString(), novoTitulo!, novoTexto!, "Você", anonimo, DateTime.Now, 0));
+
+    novoTitulo = novoTexto = ""; anonimo=false; await SalvarLista(); }
+
+}
+

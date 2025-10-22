@@ -1,0 +1,81 @@
+
+@page "/"
+
+@inject HttpClient Http
+
+@inject ILocalStorage Store
+
+
+
+<h3>Liturgia Diária</h3>
+
+<div class="mb-3"><input type="date" class="form-control" @bind="data" @onchange="OnChange" /></div>
+
+@if (liturgia == null){<div class="alert alert-info">Selecione uma data para ver as referências e o link oficial.</div>}
+
+else{
+
+  <div class="card mb-2 p-3">
+
+    <strong>@liturgia.Data.ToString("dd/MM/yyyy")</strong>
+
+    <ul class="mt-2">
+
+      @foreach (var item in liturgia.Itens){
+
+        <li><strong>@item.Titulo:</strong> @item.Referencia
+
+          @if(!string.IsNullOrWhiteSpace(item.Url)){ @item.UrlLer no site oficial</a> }
+
+          @if(!string.IsNullOrWhiteSpace(item.Resumo)){ <div class="text-muted small mt-1">@item.Resumo</div> }
+
+        </li>
+
+      }
+
+    </ul>
+
+    <textarea class="form-control mt-2" rows="3" placeholder="Minha anotação..." @bind="minhaNota"></textarea>
+
+    <button class="btn btn-primary mt-2" @onclick="SalvarNota">Salvar nota</button>
+
+    @if (salvou) { <div class="text-success mt-1">Nota salva no seu dispositivo.</div> }
+
+    <div class="small mt-2 text-muted">As leituras completas pertencem aos sites oficiais (ex.: CNBB). Aqui mostramos referências, resumos autorais e link de leitura.</div>
+
+  </div>
+
+}
+
+@code {
+
+  record ItemLit(string Titulo,string Referencia,string Url,string? Resumo);
+
+  record LiturgiaDia(DateOnly Data, List<ItemLit> Itens);
+
+  DateOnly? data = DateOnly.FromDateTime(DateTime.Now);
+
+  LiturgiaDia? liturgia; string? minhaNota; bool salvou;
+
+  protected override async Task OnInitializedAsync()=> await Carregar();
+
+  async Task Carregar(){
+
+    if (data is null) return;
+
+    var all = await Http.GetFromJsonAsync<List<LiturgiaDia>>("data/liturgia.json");
+
+    liturgia = all?.FirstOrDefault(l => l.Data == data);
+
+    minhaNota = await Store.GetAsync($"nota-{data}");
+
+    StateHasChanged();
+
+  }
+
+  async Task SalvarNota(){ if (data is not null && minhaNota is not null){ await Store.SetAsync($"nota-{data}", minhaNota); salvou = true; } }
+
+  async Task OnChange(ChangeEventArgs _)=> await Carregar();
+
+}
+

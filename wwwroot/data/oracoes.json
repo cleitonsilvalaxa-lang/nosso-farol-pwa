@@ -1,0 +1,11 @@
+
+[
+
+  { "Id":"terco", "Titulo":"Terço", "Categoria":"terço", "Texto":"Meditar os mistérios com Maria e o Rosário." },
+
+  { "Id":"novena", "Titulo":"Novena", "Categoria":"novena", "Texto":"Nove dias de oração por uma intenção." },
+
+  { "Id":"via-sacra", "Titulo":"Via-Sacra", "Categoria":"quaresma", "Texto":"Percurso de oração nos passos de Cristo." }
+
+]
+

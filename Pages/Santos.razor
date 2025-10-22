@@ -1,0 +1,37 @@
+
+@page "/santos"
+
+@inject HttpClient Http
+
+<h3>Santo do Dia</h3>
+
+<input type="date" class="form-control mb-2" @bind="data" />
+
+@if (santo==null){<div class="alert alert-info">Escolha uma data.</div>}
+
+else{
+
+  <div class="card p-3">
+
+    <strong>@santo.Nome</strong>
+
+    <p class="mt-2">@santo.Biografia</p>
+
+    <em class="text-muted">Fonte: @santo.Fonte</em>
+
+  </div>
+
+}
+
+@code{
+
+  record Santo(string Data,string Nome,string Biografia,string Fonte);
+
+  List<Santo> santos = new(); Santo? santo; DateOnly? data = DateOnly.FromDateTime(DateTime.Now);
+
+  protected override async Task OnInitializedAsync(){ santos = await Http.GetFromJsonAsync<List<Santo>>("data/santos.json")??new(); Carregar(); }
+
+  void Carregar(){ santo = santos.FirstOrDefault(s => s.Data==data?.ToString("MM-dd")); }
+
+}
+
